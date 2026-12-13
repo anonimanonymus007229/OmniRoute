@@ -28,6 +28,7 @@ import {
   requireChatGptWebCodexRoute,
 } from "../../open-sse/executors/chatgpt-web-codex/models.ts";
 import {
+  connectionRuntimePaths,
   ensureConnectionStorageState,
   readConnectionStorageState,
 } from "../../open-sse/executors/chatgpt-web-codex/storageState.ts";
@@ -502,6 +503,12 @@ test("title generation stays browser-only while an actual Codex tool turn requir
   });
   assert.equal(toolModeRequired(title), false);
   assert.equal(toolModeRequired(userTurn), true);
+});
+
+test("tool broker uses a Windows named pipe endpoint on Windows", () => {
+  const paths = connectionRuntimePaths("synthetic-connection", "win32");
+  assert.match(paths.brokerSocketPath, /^\\\\\.\\pipe\\codex-chatgpt-web-[a-f0-9]{20}$/);
+  assert.doesNotMatch(paths.brokerSocketPath, /turn-broker\.sock$/);
 });
 
 test("a completed title request cannot mask failure of its separately correlated user turn", async () => {
